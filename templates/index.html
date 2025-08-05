@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spy NLP Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e0e0e;
+      --text: #eaeaea;
+      --accent: #1f1f1f;
+      --highlight: #ff4c4c;
+      --button: #232323;
+      --button-hover: #3a3a3a;
+      --font: 'Share Tech Mono', monospace;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      padding: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      padding: 15px;
+      font-size: 16px;
+      background-color: var(--accent);
+      color: var(--text);
+      border: 1px solid #333;
+      border-radius: 6px;
+      resize: vertical;
+      margin-top: 15px;
+      box-shadow: inset 0 0 5px rgba(255,255,255,0.05);
+    }
+    button {
+      background-color: var(--button);
+      color: #eee;
+      border: none;
+      padding: 12px 20px;
+      margin-top: 15px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: var(--button-hover);
+    }
+    #resultContainer {
+      margin-top: 30px;
+      background: var(--accent);
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #222;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.02);
+    }
+    .flagged {
+      background-color: var(--highlight);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🕵️ Spy Simulator: NLP Speech Filter</h1>
+
+  <textarea id="inputText" placeholder="Type your message here..."></textarea>
+  <br />
+  <button onclick="sendToServer()">Analyze</button>
+
+  <div id="resultContainer" style="display:none;">
+    <h2>Analysis Result</h2>
+    <div id="resultBox"></div>
+  </div>
+
+  <script>
+    async function sendToServer() {
+      const message = document.getElementById("inputText").value.trim();
+      if (!message) {
+        alert("Please enter a message.");
+        return;
+      }
+
+      try {
+        const response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+
+        if (!response.ok) throw new Error("Network response was not ok");
+
+        const data = await response.json();
+
+        document.getElementById("resultContainer").style.display = "block";
+        document.getElementById("resultBox").innerHTML = `
+          <p><strong>Input:</strong> ${data.input}</p>
+          <p><strong>Detected Label:</strong> <span class="flagged">${data.label}</span></p>
+          <p><strong>Confidence:</strong> ${data.score}%</p>
+        `;
+      } catch (error) {
+        console.error(error);
+        alert("Error analyzing message. Make sure the backend is running.");
+      }
+    }
+  </script>
+</body>
+</html>
